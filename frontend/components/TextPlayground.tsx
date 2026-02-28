@@ -4,6 +4,7 @@ import { useState, useRef, useMemo, useEffect, forwardRef, useImperativeHandle }
 import { motion } from "framer-motion";
 import { getFontFamilyName } from "@/lib/fontLoader";
 import { loadPlayground, savePlayground } from "@/lib/sessionStore";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface TextPlaygroundProps {
   fontLoaded: boolean;
@@ -46,6 +47,7 @@ function pickRandom<T>(arr: T[], count: number): T[] {
 
 const TextPlayground = forwardRef<TextPlaygroundHandle, TextPlaygroundProps>(
   function TextPlayground({ fontLoaded }, ref) {
+  const { t } = useLanguage();
   const saved = useMemo(() => loadPlayground(), []);
   const [text, setText] = useState(saved?.text ?? ROTATING_TEXTS[Math.floor(Math.random() * ROTATING_TEXTS.length)]);
   const [fontSize, setFontSize] = useState(saved?.fontSize ?? 64);
@@ -72,9 +74,9 @@ const TextPlayground = forwardRef<TextPlaygroundHandle, TextPlaygroundProps>(
       className="flex flex-col items-center gap-6 w-full max-w-xl mx-auto"
     >
       <div className="text-center space-y-1">
-        <h2 className="text-sm font-medium tracking-wide">your font is ready</h2>
+        <h2 className="text-sm font-medium tracking-wide">{t.fontReady}</h2>
         <p className="text-[10px] uppercase tracking-[0.2em] text-fg/35">
-          type on the note
+          {t.typeOnNote}
         </p>
       </div>
 
@@ -96,7 +98,7 @@ const TextPlayground = forwardRef<TextPlaygroundHandle, TextPlaygroundProps>(
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="start typing..."
+          placeholder={t.startTyping}
           spellCheck={false}
           autoCorrect="off"
           autoCapitalize="off"
@@ -137,7 +139,7 @@ const TextPlayground = forwardRef<TextPlaygroundHandle, TextPlaygroundProps>(
         </div>
         <div className="w-px h-3 bg-border" />
         <span className="text-[10px] uppercase tracking-[0.15em] text-fg/40 whitespace-nowrap">
-          size
+          {t.size}
         </span>
         <input
           type="range"

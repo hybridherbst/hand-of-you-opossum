@@ -1,19 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-
-const STEPS = [
-  "reading your handwriting",
-  "tracing letter shapes",
-  "building font glyphs",
-  "assembling your font",
-];
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface ProcessingAnimationProps {
   step?: number;
 }
 
 export default function ProcessingAnimation({ step = 0 }: ProcessingAnimationProps) {
+  const { t } = useLanguage();
+  const STEPS = t.processingSteps;
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -45,7 +41,7 @@ export default function ProcessingAnimation({ step = 0 }: ProcessingAnimationPro
       <div className="text-center space-y-4">
         {STEPS.map((text, i) => (
           <motion.p
-            key={text}
+            key={i}
             initial={{ opacity: 0, y: 4 }}
             animate={{
               opacity: i <= step ? 1 : 0.15,

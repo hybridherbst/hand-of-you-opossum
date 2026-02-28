@@ -4,24 +4,31 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRandomPangram } from "@/lib/pangrams";
 import CameraCapture from "@/components/CameraCapture";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface PangramCaptureProps {
   onCapture: (file: File | Blob, pangram: string) => void;
 }
 
 export default function PangramCapture({ onCapture }: PangramCaptureProps) {
-  const [pangram, setPangram] = useState(() => getRandomPangram());
+  const { t, language } = useLanguage();
+  const [pangram, setPangram] = useState(() => getRandomPangram(language));
   const [preview, setPreview] = useState<string | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const shufflePangram = () => {
-    let next = getRandomPangram();
+    let next = getRandomPangram(language);
     while (next === pangram) {
-      next = getRandomPangram();
+      next = getRandomPangram(language);
     }
     setPangram(next);
   };
+
+  // Refresh pangram when language changes
+  useEffect(() => {
+    setPangram(getRandomPangram(language));
+  }, [language]);
 
   const handleFile = useCallback(
     (file: File) => {
@@ -80,7 +87,7 @@ export default function PangramCapture({ onCapture }: PangramCaptureProps) {
       {/* Pangram display */}
       <div className="text-center space-y-3">
         <p className="text-[11px] uppercase tracking-[0.2em] text-fg/40">
-          write this on paper
+          {t.writeOnPaper}
         </p>
         <motion.p
           key={pangram}
@@ -94,7 +101,7 @@ export default function PangramCapture({ onCapture }: PangramCaptureProps) {
           onClick={shufflePangram}
           className="text-[11px] uppercase tracking-[0.15em] text-fg/35 hover:text-fg/60 transition-colors"
         >
-          shuffle &rarr;
+          {t.shuffle}
         </button>
       </div>
 
@@ -158,10 +165,10 @@ export default function PangramCapture({ onCapture }: PangramCaptureProps) {
             </div>
             <div className="text-center space-y-1">
               <p className="text-xs text-fg/50">
-                tap to upload or take a photo
+                {t.tapToUpload}
               </p>
               <p className="text-[10px] text-fg/30">
-                or drag &amp; drop an image
+                {t.dragAndDrop}
               </p>
             </div>
           </motion.div>
@@ -185,14 +192,14 @@ export default function PangramCapture({ onCapture }: PangramCaptureProps) {
             className="px-5 py-2.5 rounded-full border border-border text-xs tracking-wide hover:border-fg/30 transition-colors"
             style={{ boxShadow: "var(--shadow-sm)" }}
           >
-            take photo
+            {t.takePhoto}
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
             className="px-5 py-2.5 rounded-full bg-fg text-bg text-xs tracking-wide hover:bg-fg/85 transition-colors"
             style={{ boxShadow: "var(--shadow-sm)" }}
           >
-            upload image
+            {t.uploadImage}
           </button>
         </div>
       )}

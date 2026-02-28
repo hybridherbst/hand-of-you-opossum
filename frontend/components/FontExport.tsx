@@ -6,6 +6,7 @@ import { toPng } from "html-to-image";
 import { getFontEmbedCSS } from "@/lib/fontLoader";
 import { generateFont } from "@/lib/pipeline/fontgen";
 import type { VectorizedGlyph } from "@/lib/pipeline/vectorize";
+import { useLanguage } from "@/components/LanguageProvider";
 
 function downloadFile(data: ArrayBuffer, filename: string, mimeType: string) {
   const blob = new Blob([data], { type: mimeType });
@@ -43,6 +44,7 @@ export default function FontExport({
   onShare,
   onEditLetters,
 }: FontExportProps) {
+  const { t } = useLanguage();
   const [showNameModal, setShowNameModal] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [preview, setPreview] = useState("");
@@ -100,7 +102,7 @@ export default function FontExport({
             className="md:order-3 w-full md:w-auto px-5 py-3 rounded-full bg-fg text-bg text-xs tracking-wide hover:bg-fg/85 transition-colors"
             style={{ boxShadow: "var(--shadow-md)" }}
           >
-            share
+            {t.share}
           </button>
           <div className="flex items-center gap-3">
             {onEditLetters && (
@@ -109,7 +111,7 @@ export default function FontExport({
                 className="px-5 py-3 rounded-full border border-border text-xs tracking-wide hover:border-fg/30 transition-colors"
                 style={{ boxShadow: "var(--shadow-sm)" }}
               >
-                edit letters
+                {t.editLetters}
               </button>
             )}
             <button
@@ -117,7 +119,7 @@ export default function FontExport({
               className="px-5 py-3 rounded-full border border-border text-xs tracking-wide hover:border-fg/30 transition-colors"
               style={{ boxShadow: "var(--shadow-sm)" }}
             >
-              save as image
+              {t.saveAsImage}
             </button>
             <button
               onClick={() => setShowNameModal(true)}
@@ -125,14 +127,14 @@ export default function FontExport({
               className="px-5 py-3 rounded-full border border-border text-xs tracking-wide hover:border-fg/30 transition-colors disabled:opacity-30"
               style={{ boxShadow: "var(--shadow-sm)" }}
             >
-              download .ttf
+              {t.downloadTtf}
             </button>
           </div>
         </div>
 
         {charsFound.length > 0 && (
           <p className="text-[10px] text-fg/30 tracking-wide">
-            {charsFound.length} letters extracted: {[...charsFound].sort().join(" ")}
+            {t.lettersExtracted(charsFound.length, [...charsFound].sort().join(" "))}
           </p>
         )}
       </motion.div>
@@ -170,7 +172,7 @@ export default function FontExport({
               </button>
 
               <h3 className="text-sm tracking-tight text-fg">
-                  title your font
+                  {t.titleYourFont}
               </h3>
 
               <form onSubmit={handleSubmit} className="w-full flex flex-col items-center gap-5">
@@ -180,7 +182,7 @@ export default function FontExport({
                     type="text"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    placeholder="your name"
+                    placeholder={t.yourName}
                     className="w-full px-4 py-5 rounded-xl border border-border bg-bg text-sm text-fg text-center placeholder:text-fg/20 outline-none focus:border-fg/30 transition-colors"
                   />
                   <p className="text-[10px] text-fg/25 tracking-wide">
@@ -193,7 +195,7 @@ export default function FontExport({
                   className="px-8 py-3 rounded-full bg-fg text-bg text-xs tracking-wide hover:bg-fg/85 transition-colors"
                   style={{ boxShadow: "var(--shadow-sm)" }}
                 >
-                  download
+                  {t.download}
                 </button>
               </form>
             </motion.div>

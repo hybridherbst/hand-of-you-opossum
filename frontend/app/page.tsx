@@ -9,6 +9,8 @@ import ProcessingAnimation from "@/components/ProcessingAnimation";
 import TextPlayground, { type TextPlaygroundHandle } from "@/components/TextPlayground";
 import FontExport, { exportElementAsImage, shareSticker } from "@/components/FontExport";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   processPangramLocally,
   processDrawnGlyphsLocally,
@@ -25,6 +27,7 @@ type Mode = "snap" | "draw";
 const spring = { type: "spring" as const, stiffness: 400, damping: 30 };
 
 export default function Home() {
+  const { t } = useLanguage();
   const [step, setStep] = useState<Step>("landing");
   const [mode, setMode] = useState<Mode>("draw");
   const [processingStep, setProcessingStep] = useState(0);
@@ -168,7 +171,7 @@ export default function Home() {
           onClick={handleStartOver}
           className="text-sm font-medium tracking-tight hover:opacity-60 transition-opacity"
         >
-          hand of you
+          {t.appName}
         </button>
         <div className="flex items-center gap-3">
           {step !== "landing" && (
@@ -176,9 +179,10 @@ export default function Home() {
               onClick={handleStartOver}
               className="text-[10px] uppercase tracking-[0.2em] text-fg/35 hover:text-fg/60 transition-colors"
             >
-              start over
+              {t.startOver}
             </button>
           )}
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </header>
@@ -198,13 +202,15 @@ export default function Home() {
             >
               <div className="space-y-4">
                 <h1 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight">
-                  turn your handwriting
-                  <br />
-                  into a font
+                  {t.tagline.split("\n").map((line, i) => (
+                    <span key={i}>
+                      {line}
+                      {i < t.tagline.split("\n").length - 1 && <br />}
+                    </span>
+                  ))}
                 </h1>
                 <p className="text-sm text-fg/45 max-w-sm mx-auto leading-relaxed">
-                  snap a photo of your handwriting or draw letters on screen.
-                  we&apos;ll make a font file you can use anywhere.
+                  {t.description}
                 </p>
               </div>
 
@@ -215,15 +221,15 @@ export default function Home() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                make your font
+                {t.makeFont}
               </motion.button>
 
               <div className="flex gap-6 text-[10px] uppercase tracking-[0.2em] text-fg/25">
-                <span>free</span>
+                <span>{t.free}</span>
                 <span>&middot;</span>
-                <span>no signup</span>
+                <span>{t.noSignup}</span>
                 <span>&middot;</span>
-                <span>instant</span>
+                <span>{t.instant}</span>
               </div>
             </motion.div>
           )}
@@ -304,7 +310,7 @@ export default function Home() {
                   if (!el) return;
                   const result = await shareSticker(el);
                   if (result === "copied") {
-                    setToast("image copied to clipboard");
+                    setToast(t.imageCopied);
                     setTimeout(() => setToast(null), 2500);
                   }
                 }}

@@ -1,16 +1,26 @@
-export const PANGRAMS = [
-  "The quick brown fox jumps over the lazy dog",
-  "Pack my box with five dozen liquor jugs",
-  "How vexingly quick daft zebras jump",
-  "The five boxing wizards jump quickly",
-  "Jackdaws love my big sphinx of quartz",
-  "Crazy Frederick bought many very exquisite opal jewels",
-  "We promptly judged antique ivory buckles for the next prize",
-  "A quick movement of the enemy will jeopardize six gunboats",
-];
+export const PANGRAMS: Record<"en" | "de", string[]> = {
+  en: [
+    "The quick brown fox jumps over the lazy dog",
+    "Pack my box with five dozen liquor jugs",
+    "How vexingly quick daft zebras jump",
+    "The five boxing wizards jump quickly",
+    "Jackdaws love my big sphinx of quartz",
+    "Crazy Frederick bought many very exquisite opal jewels",
+    "We promptly judged antique ivory buckles for the next prize",
+    "A quick movement of the enemy will jeopardize six gunboats",
+  ],
+  de: [
+    "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg",
+    "Zwölf Boxkämpfer jagten Viktor quer über den großen Sylter Deich",
+    "Jeder wackere Bayer vertilgt knapp zwo Maß Bier",
+    "Schweißgequält zündet Typograf Jakob verflixt böse Kerzen an",
+    "Vom Feld zog nach Hause quirlig ein Bäxchen voller Gemüt",
+  ],
+};
 
-export function getRandomPangram(): string {
-  return PANGRAMS[Math.floor(Math.random() * PANGRAMS.length)];
+export function getRandomPangram(language: "en" | "de" = "en"): string {
+  const list = PANGRAMS[language];
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 export function getUniqueChars(pangram: string): string[] {
@@ -25,8 +35,25 @@ export function getUniqueChars(pangram: string): string[] {
   return chars;
 }
 
-// All 26 letters + digits + punctuation for draw mode
-export const ALL_LETTERS = [..."abcdefghijklmnopqrstuvwxyz", ..."0123456789", ",", ".", "-", "\u2019", "!", "?"];
+// ─── Charset options for draw mode ───────────────────────────────────────────
+
+export type CharSet = "basic" | "extended";
+
+/** Lowercase a–z + digits + punctuation (default). */
+export const LETTERS_BASIC = [
+  ..."abcdefghijklmnopqrstuvwxyz",
+  ..."0123456789",
+  ",", ".", "-", "\u2019", "!", "?",
+];
+
+/** Lowercase + uppercase A–Z + digits + punctuation. */
+export const LETTERS_EXTENDED = [
+  ...LETTERS_BASIC,
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+];
+
+/** @deprecated use LETTERS_BASIC or LETTERS_EXTENDED instead */
+export const ALL_LETTERS = LETTERS_BASIC;
 
 // ─── Letter categories for typographic guide lines ────────────────────────────
 
@@ -43,6 +70,13 @@ export const LETTER_CATEGORY: Record<string, LetterCategory> = {
   '5': 'number', '6': 'number', '7': 'number', '8': 'number', '9': 'number',
   ',': 'punctuation', '.': 'punctuation', '-': 'punctuation', '\u2019': 'punctuation',
   '!': 'punctuation', '?': 'punctuation',
+  // Uppercase letters all sit at ascender height
+  A: 'ascender', B: 'ascender', C: 'ascender', D: 'ascender', E: 'ascender',
+  F: 'ascender', G: 'ascender', H: 'ascender', I: 'ascender', J: 'ascender',
+  K: 'ascender', L: 'ascender', M: 'ascender', N: 'ascender', O: 'ascender',
+  P: 'ascender', Q: 'ascender', R: 'ascender', S: 'ascender', T: 'ascender',
+  U: 'ascender', V: 'ascender', W: 'ascender', X: 'ascender', Y: 'ascender',
+  Z: 'ascender',
 };
 
 // Canvas guide line positions (fraction of canvas height, top=0)
