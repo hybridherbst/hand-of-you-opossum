@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type Mode = "snap" | "draw";
 
@@ -10,6 +11,7 @@ interface ModeSelectorProps {
 }
 
 export default function ModeSelector({ mode, onModeChange }: ModeSelectorProps) {
+  const { t } = useLanguage();
   return (
     <div className="relative flex rounded-full border border-border p-0.5 font-mono text-xs tracking-wide"
       style={{ boxShadow: "var(--shadow-sm)" }}
@@ -29,7 +31,7 @@ export default function ModeSelector({ mode, onModeChange }: ModeSelectorProps) 
           mode === "draw" ? "text-bg" : "text-fg/50"
         }`}
       >
-        draw letters
+        {t.drawLetters}
       </button>
       <button
         onClick={() => onModeChange("snap")}
@@ -37,7 +39,7 @@ export default function ModeSelector({ mode, onModeChange }: ModeSelectorProps) 
           mode === "snap" ? "text-bg" : "text-fg/50"
         }`}
       >
-        snap a pangram
+        {t.snapPangram}
       </button>
     </div>
   );

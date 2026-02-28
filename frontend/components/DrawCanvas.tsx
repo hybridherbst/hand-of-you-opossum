@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState, useCallback, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
 import { getStroke } from "perfect-freehand";
-import { ALL_LETTERS, GUIDE_LINES } from "@/lib/pangrams";
+import { LETTERS_BASIC, LETTERS_EXTENDED, GUIDE_LINES, type CharSet } from "@/lib/pangrams";
+import { useLanguage } from "@/components/LanguageProvider";
 
 /** Turns perfect-freehand outline points into an SVG path string for Path2D/fill. */
 function getSvgPathFromStroke(points: number[][], closed = true): string {
@@ -57,6 +58,12 @@ interface CompletedStroke {
 }
 
 export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }: DrawCanvasProps) {
+  const { t } = useLanguage();
+  const [charSet, setCharSet] = useState<CharSet>("basic");
+  const ACTIVE_LETTERS = useMemo(
+    () => charSet === "extended" ? LETTERS_EXTENDED : LETTERS_BASIC,
+    [charSet],
+  );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const currentStrokePointsRef = useRef<[number, number, number][]>([]);
@@ -81,8 +88,8 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
   const [tip, setTip] = useState<CanvasLineCap>("round");
   const [showSettings, setShowSettings] = useState(false);
 
-  const currentLetter = ALL_LETTERS[currentIndex];
-  const progress = Object.keys(drawnGlyphs).length / ALL_LETTERS.length;
+  const currentLetter = ACTIVE_LETTERS[currentIndex];
+  const progress = Object.keys(drawnGlyphs).length / ACTIVE_LETTERS.length;
 
   const clearCanvasSurface = useCallback(() => {
     const ctx = ctxRef.current;
@@ -153,7 +160,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
     backgroundImageRef.current = null;
 
     // Restore previously saved glyph if it exists
-    const letter = ALL_LETTERS[currentIndex];
+    const letter = ACTIVE_LETTERS[currentIndex];
     const savedBlob = drawnGlyphsRef.current[letter];
     if (savedBlob) {
       const url = URL.createObjectURL(savedBlob);
@@ -168,7 +175,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
     } else {
       setHasContent(false);
     }
-  }, [clearCanvasSurface, redrawAll, currentIndex]);
+  }, [clearCanvasSurface, redrawAll, currentIndex, ACTIVE_LETTERS]);
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -277,21 +284,21 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
     for (let i = 0; i < byteStr.length; i++) buf[i] = byteStr.charCodeAt(i);
     const blob = new Blob([buf], { type: "image/png" });
 
-    const letter = ALL_LETTERS[currentIndexRef.current];
+    const letter = ACTIVE_LETTERS[currentIndexRef.current];
     const newGlyphs = { ...drawnGlyphsRef.current, [letter]: blob };
     drawnGlyphsRef.current = newGlyphs;
     setDrawnGlyphs(newGlyphs);
     onGlyphsChange?.(newGlyphs);
     setHasContent(false);
     return newGlyphs;
-  }, [onGlyphsChange]);
+  }, [onGlyphsChange, ACTIVE_LETTERS]);
 
   const saveAndNext = useCallback(() => {
     const newGlyphs = saveCurrent();
     if (!newGlyphs) return;
 
     // Pick a random undrawn letter next
-    const undrawn = ALL_LETTERS
+    const undrawn = ACTIVE_LETTERS
       .map((l, i) => ({ l, i }))
       .filter(({ l }) => !(l in newGlyphs));
     if (undrawn.length > 0) {
@@ -300,7 +307,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
     } else {
       onComplete(newGlyphs);
     }
-  }, [saveCurrent, onComplete]);
+  }, [saveCurrent, onComplete, ACTIVE_LETTERS]);
 
   const goToLetter = useCallback((i: number) => {
     if (i === currentIndexRef.current) return;
@@ -321,7 +328,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
   }, [hasContent, saveAndNext]);
 
   const skipLetter = () => {
-    if (currentIndex < ALL_LETTERS.length - 1) {
+    if (currentIndex < ACTIVE_LETTERS.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
       onComplete(drawnGlyphs);
@@ -344,9 +351,45 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       className="flex flex-col items-center gap-6 w-full max-w-lg mx-auto"
     >
+      {/* Charset selector */}
+      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.15em]">
+        <button
+          onClick={() => {
+            if (charSet === "basic") return;
+            // Keep only glyphs that belong to the basic set
+            const nextLetters = new Set(LETTERS_BASIC);
+            setDrawnGlyphs((g) => Object.fromEntries(Object.entries(g).filter(([k]) => nextLetters.has(k))));
+            setCharSet("basic");
+            setCurrentIndex(0);
+          }}
+          className={`px-3 py-1 rounded-full border transition-colors ${
+            charSet === "basic"
+              ? "border-fg/40 text-fg/70"
+              : "border-border text-fg/30 hover:text-fg/50"
+          }`}
+        >
+          {t.charsetBasic}
+        </button>
+        <button
+          onClick={() => {
+            if (charSet === "extended") return;
+            // All basic glyphs are preserved in the extended set
+            setCharSet("extended");
+            setCurrentIndex(0);
+          }}
+          className={`px-3 py-1 rounded-full border transition-colors ${
+            charSet === "extended"
+              ? "border-fg/40 text-fg/70"
+              : "border-border text-fg/30 hover:text-fg/50"
+          }`}
+        >
+          {t.charsetExtended}
+        </button>
+      </div>
+
       {/* Letter label */}
       <p className="text-[10px] uppercase tracking-[0.2em] text-fg/35">
-        draw this letter
+        {t.drawThisLetter}
       </p>
 
       {/* Drawing canvas */}
@@ -422,7 +465,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
           className="px-5 py-2.5 rounded-full border border-border text-xs tracking-wide hover:border-fg/30 transition-colors"
           style={{ boxShadow: "var(--shadow-sm)" }}
         >
-          clear
+          {t.clear}
         </button>
         <button
           onClick={saveAndNext}
@@ -430,7 +473,7 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
           className="px-5 py-2.5 rounded-full bg-fg text-bg text-xs tracking-wide hover:bg-fg/85 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           style={{ boxShadow: "var(--shadow-sm)" }}
         >
-          next
+          {t.next}
         </button>
         {canFinish && (
           <button
@@ -438,14 +481,14 @@ export default function DrawCanvas({ onComplete, initialGlyphs, onGlyphsChange }
             className="px-5 py-2.5 rounded-full border border-fg/20 text-xs tracking-wide text-fg/50 hover:border-fg/40 hover:text-fg/70 transition-colors"
             style={{ boxShadow: "var(--shadow-sm)" }}
           >
-            finish
+            {t.finish}
           </button>
         )}
       </div>
 
       {/* Letter carousel (mini) */}
       <div className="flex flex-wrap gap-1.5 justify-center max-w-xs">
-        {ALL_LETTERS.map((letter, i) => (
+        {ACTIVE_LETTERS.map((letter, i) => (
           <motion.div
             key={letter}
             className={`w-6 h-6 rounded text-[10px] flex items-center justify-center cursor-pointer transition-colors ${
